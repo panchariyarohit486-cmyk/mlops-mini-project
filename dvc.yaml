@@ -1,9 +1,9 @@
 # ======================================================================
-# dvc.yaml — pipeline definition
+# dvc.yaml — pipeline definition (cookiecutter-datascience structure)
 #
-# Har stage ke deps (inputs), outs (outputs), params bataye gaye hain.
-# `dvc repro` chalao -> DVC dekhta hai kya badla aur sirf affected stages
-# dobara chalata hai. Agar kuch nahi badla, kuch nahi chalega (cache).
+# Scripts src/ ke subfolders me hain (data / features / models), par har
+# script khud params.yaml padhta hai aur ek-doosre se import nahi karta,
+# isliye paths ke alawa kuch nahi badla.
 #
 # Pehli baar:
 #     dvc init
@@ -12,10 +12,10 @@
 
 stages:
   data_ingestion:
-    cmd: python src/data_ingestion.py
+    cmd: python src/data/data_ingestion.py
     deps:
-      - src/data_ingestion.py
-      - data/external/store_item_demand.csv
+      - src/data/data_ingestion.py
+      - data/external/train.csv
     params:
       - data_ingestion
     outs:
@@ -23,9 +23,9 @@ stages:
       - data/raw/test.csv
 
   data_preprocessing:
-    cmd: python src/data_preprocessing.py
+    cmd: python src/features/data_preprocessing.py
     deps:
-      - src/data_preprocessing.py
+      - src/features/data_preprocessing.py
       - data/raw/train.csv
       - data/raw/test.csv
     params:
@@ -35,9 +35,9 @@ stages:
       - data/interim/test.csv
 
   feature_engineering:
-    cmd: python src/feature_engineering.py
+    cmd: python src/features/feature_engineering.py
     deps:
-      - src/feature_engineering.py
+      - src/features/feature_engineering.py
       - data/interim/train.csv
       - data/interim/test.csv
     params:
@@ -47,23 +47,23 @@ stages:
       - data/processed/test.csv
 
   model_building:
-    cmd: python src/model_building.py
+    cmd: python src/model/model_building.py
     deps:
-      - src/model_building.py
+      - src/model/model_building.py
       - data/processed/train.csv
     params:
       - model_building
     outs:
       - models/model.cbm
       - models/feature_cols.json
-
   model_evaluation:
-    cmd: python src/model_evaluation.py
+    cmd: python src/visualization/model_evaluation.py
     deps:
-      - src/model_evaluation.py
+      - src/visualization/model_evaluation.py
       - models/model.cbm
       - models/feature_cols.json
       - data/processed/test.csv
+
     params:
       - model_evaluation
     metrics:

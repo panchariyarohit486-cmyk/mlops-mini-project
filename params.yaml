@@ -1,0 +1,37 @@
+# ======================================================================
+# params.yaml
+# Saare pipeline parameters ek hi jagah. Koi bhi number yahan badlo,
+# `dvc repro` sirf affected stages dobara chalayega. Code ko haath lagane
+# ki zaroorat nahi.
+# ======================================================================
+
+data_ingestion:
+  source_path: data/external/train.csv  # Kaggle file yahan rakho
+  date_col: date
+  group_keys: [store, item]
+  test_split_months: 3        # last 3 mahine = test set (chronological)
+
+data_preprocessing:
+  group_keys: [store, item]
+  target: sales
+  clip_negative: true         # sales/demand kabhi negative nahi hoti
+
+feature_engineering:
+  target: sales
+  group_keys: [store, item]
+  lags: [7, 14, 28]           # kitne din pehle ka sale
+  rolling_windows: [7, 28]    # rolling mean windows
+
+model_building:
+  target: sales
+  # ---- exp3 GridSearchCV ka BEST model yahan daalo ----
+  # Abhi placeholder values hain. exp3 run ke baad jo best params aaye,
+  # unse ye replace kar dena.
+  iterations: 1000
+  learning_rate: 0.1
+  depth: 6
+  l2_leaf_reg: 7.0
+  random_seed: 42
+
+model_evaluation:
+  target: sales
