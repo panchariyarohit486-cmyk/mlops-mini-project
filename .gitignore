@@ -99,3 +99,27 @@ data/
 __pycache__/
 *.cbm
 *.skops
+
+# ---- DVC tracked outputs (ye DVC manage karta hai, Git nahi) ----
+/data/raw/
+/data/interim/
+/data/processed/
+/models/
+reports/metrics.json
+
+# ---- source data (bade files, DVC/manual) ----
+/data/external/
+
+# ---- experiment tracking junk ----
+mlruns/
+catboost_info/
+*.cbm
+*.skops
+
+# ---- python ----
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+
