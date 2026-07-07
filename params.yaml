@@ -43,4 +43,4 @@ mlflow:
   tracking_uri: https://dagshub.com/panchariyarohit486/mlops-mini-project.mlflow
   experiment_name: dvc_pipeline
   registered_model_name: demand_forecaster_catboost
-  alias: staging   
+  model_version: 1

@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Demand Forecast</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #0a2540;
+      --blue: #1560bd;
+      --blue-bright: #2a7de1;
+      --sky: #eaf2fb;
+      --sky-soft: #f5f9ff;
+      --line: #d5e3f5;
+      --white: #ffffff;
+      --text: #1b2a3d;
+      --muted: #5b7089;
+      --ok: #128a5a;
+      --err: #c0392b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(1200px 500px at 80% -10%, var(--sky) 0%, transparent 60%),
+        linear-gradient(180deg, var(--sky-soft) 0%, var(--white) 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 48px 20px;
+    }
+
+    .shell { width: 100%; max-width: 720px; }
+
+    /* header */
+    .head { margin-bottom: 28px; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 12px; font-weight: 600; letter-spacing: .12em;
+      text-transform: uppercase; color: var(--blue);
+      background: var(--sky); padding: 6px 12px; border-radius: 999px;
+      margin-bottom: 16px;
+    }
+    .eyebrow span { width: 7px; height: 7px; border-radius: 50%; background: var(--blue-bright); }
+    h1 {
+      font-family: 'Sora', sans-serif; font-weight: 700;
+      font-size: clamp(28px, 5vw, 40px); line-height: 1.1;
+      color: var(--navy); letter-spacing: -0.02em;
+    }
+    .head p { margin-top: 10px; color: var(--muted); font-size: 15px; max-width: 52ch; }
+
+    /* card */
+    .card {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 32px;
+      box-shadow: 0 1px 2px rgba(10,37,64,.04), 0 12px 32px rgba(10,37,64,.07);
+    }
+
+    .group-label {
+      font-size: 12px; font-weight: 600; letter-spacing: .08em;
+      text-transform: uppercase; color: var(--blue);
+      margin: 4px 0 14px;
+    }
+    .group-label.second { margin-top: 28px; padding-top: 24px; border-top: 1px dashed var(--line); }
+
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+
+    .field { display: flex; flex-direction: column; }
+    .field.full { grid-column: 1 / -1; }
+    label { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 6px; }
+    label .hint { color: var(--muted); font-weight: 400; }
+
+    input {
+      font-family: inherit; font-size: 15px; color: var(--text);
+      padding: 11px 13px;
+      border: 1px solid var(--line); border-radius: 10px;
+      background: var(--sky-soft);
+      transition: border-color .15s, box-shadow .15s, background .15s;
+    }
+    input:focus {
+      outline: none; border-color: var(--blue-bright);
+      background: var(--white);
+      box-shadow: 0 0 0 3px rgba(42,125,225,.15);
+    }
+
+    .btn {
+      margin-top: 26px; width: 100%;
+      font-family: inherit; font-size: 16px; font-weight: 600; color: var(--white);
+      background: linear-gradient(180deg, var(--blue-bright), var(--blue));
+      border: none; border-radius: 11px; padding: 14px;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(21,96,189,.28);
+      transition: transform .1s, box-shadow .15s;
+    }
+    .btn:hover { transform: translateY(-1px); box-shadow: 0 10px 22px rgba(21,96,189,.34); }
+    .btn:active { transform: translateY(0); }
+
+    /* result */
+    .result {
+      margin-top: 24px; padding: 22px 24px;
+      background: linear-gradient(135deg, var(--navy), var(--blue));
+      border-radius: 14px; color: var(--white);
+      display: flex; align-items: baseline; justify-content: space-between; gap: 16px;
+    }
+    .result .label { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; opacity: .8; }
+    .result .value { font-family: 'Sora', sans-serif; font-weight: 700; font-size: 44px; line-height: 1; }
+    .result .unit { font-size: 14px; opacity: .8; margin-left: 4px; }
+
+    .error {
+      margin-top: 24px; padding: 14px 16px;
+      background: #fdecea; border: 1px solid #f5c6c0; color: var(--err);
+      border-radius: 10px; font-size: 14px;
+    }
+
+    .foot { margin-top: 22px; text-align: center; font-size: 13px; color: var(--muted); }
+    .foot b { color: var(--blue); font-weight: 600; }
+
+    @media (max-width: 560px) {
+      .grid, .grid-3 { grid-template-columns: 1fr 1fr; }
+      .card { padding: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="head">
+      <div class="eyebrow"><span></span> CatBoost · MLflow · DVC</div>
+      <h1>Demand Forecast</h1>
+      <p>Enter a store, an item, the date you want to forecast, and a few recent
+         sales figures. The model predicts expected demand for that day.</p>
+    </div>
+
+    <form class="card" action="/predict" method="POST">
+      <div class="group-label">What & when</div>
+      <div class="grid grid-3">
+        <div class="field">
+          <label for="store">Store ID</label>
+          <input type="number" id="store" name="store" min="1" required
+                 value="{{ form.store if form else '1' }}">
+        </div>
+        <div class="field">
+          <label for="item">Item ID</label>
+          <input type="number" id="item" name="item" min="1" required
+                 value="{{ form.item if form else '1' }}">
+        </div>
+        <div class="field">
+          <label for="date">Forecast date</label>
+          <input type="date" id="date" name="date" required
+                 value="{{ form.date if form else '' }}">
+        </div>
+      </div>
+
+      <div class="group-label second">Recent sales history</div>
+      <div class="grid grid-3">
+        <div class="field">
+          <label for="lag_7">7 days ago <span class="hint">(units)</span></label>
+          <input type="number" step="any" id="lag_7" name="lag_7" required
+                 value="{{ form.lag_7 if form else '' }}">
+        </div>
+        <div class="field">
+          <label for="lag_14">14 days ago <span class="hint">(units)</span></label>
+          <input type="number" step="any" id="lag_14" name="lag_14" required
+                 value="{{ form.lag_14 if form else '' }}">
+        </div>
+        <div class="field">
+          <label for="lag_28">28 days ago <span class="hint">(units)</span></label>
+          <input type="number" step="any" id="lag_28" name="lag_28" required
+                 value="{{ form.lag_28 if form else '' }}">
+        </div>
+        <div class="field">
+          <label for="rolling_mean_7">Avg. last 7 days</label>
+          <input type="number" step="any" id="rolling_mean_7" name="rolling_mean_7" required
+                 value="{{ form.rolling_mean_7 if form else '' }}">
+        </div>
+        <div class="field">
+          <label for="rolling_mean_28">Avg. last 28 days</label>
+          <input type="number" step="any" id="rolling_mean_28" name="rolling_mean_28" required
+                 value="{{ form.rolling_mean_28 if form else '' }}">
+        </div>
+      </div>
+
+      <button class="btn" type="submit">Predict demand</button>
+
+      {% if prediction is not none %}
+      <div class="result">
+        <span class="label">Predicted demand</span>
+        <span><span class="value">{{ prediction }}</span><span class="unit">units</span></span>
+      </div>
+      {% endif %}
+
+      {% if error %}
+      <div class="error">{{ error }}</div>
+      {% endif %}
+    </form>
+
+    <p class="foot">Powered by a tuned <b>CatBoost</b> model · trained with a leakage-safe time-series pipeline</p>
+  </div>
+</body>
+</html>
+
