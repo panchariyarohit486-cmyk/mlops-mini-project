@@ -58,8 +58,10 @@ def load_model():
     mlflow.set_tracking_uri(CFG["tracking_uri"])
 
     name = CFG["registered_model_name"]
-    stage_or_version = CFG.get("model_version", "latest")
-    model_uri = f"models:/{name}/{stage_or_version}"   # e.g. models:/demand_forecaster_catboost/1  # e.g. models:/demand_forecaster_catboost@staging
+    # DagsHub abhi @alias load reliably support nahi karta -> version se load.
+    # params.yaml me model_version daal sakte ho (number ya 'latest').
+    version = str(CFG.get("model_version", "1"))
+    model_uri = f"models:/{name}/{version}"   # e.g. models:/demand_forecaster_catboost/1
 
     print(f"Loading model from registry: {model_uri}")
     model = mlflow.catboost.load_model(model_uri)
@@ -113,5 +115,10 @@ def predict():
 
 
 if __name__ == "__main__":
+    # local dev: python app.py
     load_model()
     app.run(debug=True)
+else:
+    # production (gunicorn): model ko import time pe load karo, taaki
+    # pehli request se pehle ready ho jaye
+    load_model()
