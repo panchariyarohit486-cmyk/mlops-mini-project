@@ -108,8 +108,8 @@ stages:
       size: 72820751
     - path: src/model/model_building.py
       hash: md5
-      md5: 900feffb2aff37c7154c6276b2583997
-      size: 2166
+      md5: ba4daeda982e766f85f15a9ef42cabd7
+      size: 4196
     params:
       params.yaml:
         model_building:
@@ -126,7 +126,7 @@ stages:
       size: 155
     - path: models/model.cbm
       hash: md5
-      md5: e9795467d9d0440d6e7512fd1a02e2b6
+      md5: 05cce9ef3f973d1c0c31245bc1ed7866
       size: 1117248
   model_evaluation:
     cmd: python src/visualization/model_evaluation.py
@@ -141,7 +141,7 @@ stages:
       size: 155
     - path: models/model.cbm
       hash: md5
-      md5: e9795467d9d0440d6e7512fd1a02e2b6
+      md5: 05cce9ef3f973d1c0c31245bc1ed7866
       size: 1117248
     - path: src/visualization/model_evaluation.py
       hash: md5
@@ -154,5 +154,5 @@ stages:
     outs:
     - path: reports/metrics.json
       hash: md5
-      md5: ef351335100224988aa75e0bd051a389
+      md5: e3cbb310dc8b730069b1db8eec3e6203
       size: 113

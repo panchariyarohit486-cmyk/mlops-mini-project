@@ -35,3 +35,12 @@ model_building:
 
 model_evaluation:
   target: sales
+
+
+mlflow:
+  dagshub_repo_owner: panchariyarohit486
+  dagshub_repo_name: mlops-mini-project
+  tracking_uri: https://dagshub.com/panchariyarohit486/mlops-mini-project.mlflow
+  experiment_name: dvc_pipeline
+  registered_model_name: demand_forecaster_catboost
+  alias: staging   
