@@ -1,6 +1,9 @@
+<<<<<<< HEAD
 # local package
 
 
+=======
+>>>>>>> a6d455fa14e100e7612b598eb3d67ab7f6e1b79f
 # external requirements
 click
 Sphinx
